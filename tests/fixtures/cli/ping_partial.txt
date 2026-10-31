@@ -1,0 +1,4 @@
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.255.0.2, timeout is 2 seconds:
+!.!.!
+Success rate is 60 percent (3/5), round-trip min/avg/max = 1/38/112 ms

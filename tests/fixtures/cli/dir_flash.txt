@@ -1,0 +1,7 @@
+Directory of flash0:/
+
+    1  -rw-   106993380  Mar 14 2024 09:12:44 +00:00  c2900-universalk9-mz.SPA.157-3.M8.bin
+    2  -rw-        3064  Mar 14 2024 09:20:10 +00:00  cpconfig-29xx.cfg
+    3  -rw-        2464  Oct 30 2026 18:02:31 +00:00  R1-backup.cfg
+
+255744000 bytes total (148725760 bytes free)

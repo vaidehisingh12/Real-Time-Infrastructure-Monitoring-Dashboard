@@ -1,0 +1,32 @@
+# Six-router lab. Until the Phase 1 simulator exists nothing answers on these
+# addresses, so the dashboard runs on fixture replay (see README).
+#
+# Passwords are never stored here, only the name of the env var to read.
+
+poll_interval_s: 30
+defaults:
+  device_type: cisco_ios
+  port: 22
+  username_env: NETMON_USER
+  password_env: NETMON_PASS
+  conn_timeout_s: 10
+
+nodes:
+  - name: R1
+    host: 10.255.0.1
+    ping_target: 10.255.0.2
+  - name: R2
+    host: 10.255.0.2
+    ping_target: 10.255.0.3
+  - name: R3
+    host: 10.255.0.3
+    ping_target: 10.255.0.4
+  - name: R4
+    host: 10.255.0.4
+    ping_target: 10.255.0.5
+  - name: R5
+    host: 10.255.0.5
+    ping_target: 10.255.0.6
+  - name: R6
+    host: 10.255.0.6
+    ping_target: 10.255.0.1

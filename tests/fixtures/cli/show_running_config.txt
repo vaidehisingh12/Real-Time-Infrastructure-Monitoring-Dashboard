@@ -1,0 +1,66 @@
+Building configuration...
+
+Current configuration : 1189 bytes
+!
+! Last configuration change at 18:02:31 UTC Fri Oct 30 2026 by netadmin
+!
+version 15.7
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname R1
+!
+boot-start-marker
+boot-end-marker
+!
+no aaa new-model
+!
+ip domain name lab.local
+ip cef
+no ipv6 cef
+!
+username netadmin privilege 15 secret 9 $9$8H0jVmjqwQkM2E$0bXq3wTnP5n1yJ8VZ9wKcLdF3s2mUe4aHrT7oiGxB1Q
+!
+interface Loopback0
+ ip address 10.255.0.1 255.255.255.255
+!
+interface GigabitEthernet0/0
+ description to R2
+ ip address 10.0.12.1 255.255.255.252
+ ip ospf network point-to-point
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ description to R6
+ ip address 10.0.16.1 255.255.255.252
+ ip ospf network point-to-point
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+router ospf 1
+ router-id 10.255.0.1
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.0.16.0 0.0.0.3 area 0
+ network 10.255.0.1 0.0.0.0 area 0
+!
+ip forward-protocol nd
+no ip http server
+no ip http secure-server
+!
+ip ssh version 2
+!
+line con 0
+line aux 0
+line vty 0 4
+ login local
+ transport input ssh
+!
+end
