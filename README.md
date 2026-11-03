@@ -41,7 +41,7 @@ src/netmon/detection/zscore.py rolling z-score, the only detector so far
 src/netmon/storage/memory.py   in-memory store (Phase 5 swaps this out)
 src/netmon/ui/app.py           Dash app
 tests/fixtures/cli/            IOS output, see SOURCES.md for where it's from
-docs/                          architecture and audit notes
+docs/                          architecture, audit notes, threat model
 ```
 
 ## Plan
@@ -95,3 +95,18 @@ The tests caught two things on the first run:
 
 Next: the Phase 1 simulator. The poller is frozen from here. If it can't
 parse the simulator's output, that's a finding, not a reason to edit it.
+
+**2 Nov 2026: threat model**
+
+**Plan change:** added `docs/threat-model.md`, which wasn't in the original
+six phases. A monitoring box that holds login credentials for every router
+is a security problem in its own right, and it's cheaper to think it through
+before the database and API exist than after. It covers assets, entry points,
+trust boundaries, three specific threats and one mitigation each, with the
+trade-off stated.
+
+Writing it turned up something I hadn't noticed: Netmiko doesn't check SSH
+host keys by default (`ssh_strict=False` accepts any key). So anyone sitting
+between the poller and a router can pretend to be the router and collect the
+shared admin password. Fixing it is on the list before the Phase 1 poller
+freeze, so the simulator can be built with stable host keys.
