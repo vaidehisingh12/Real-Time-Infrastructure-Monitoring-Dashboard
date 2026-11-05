@@ -99,3 +99,25 @@ def test_replay_history_fills_store():
 def test_unknown_command_is_loud():
     with pytest.raises(KeyError):
         FixtureConnection().send_command("show clock")
+
+
+def test_host_keys_are_checked_by_default():
+    from netmon.collectors.ssh_poller import _connect_args
+
+    args = _connect_args(NODE)
+    assert args["ssh_strict"] is True and args["system_host_keys"] is False
+
+
+def test_known_hosts_path_is_relative_to_the_config_file():
+    from netmon.collectors.ssh_poller import _connect_args
+
+    _, nodes = load_config(ROOT / "config" / "nodes.yaml")
+    args = _connect_args(nodes[0])
+    assert args["alt_host_keys"] is True
+    assert Path(args["alt_key_file"]) == (ROOT / "config" / "known_hosts").resolve()
+
+
+def test_strict_can_be_turned_off_per_node():
+    from netmon.collectors.ssh_poller import _connect_args
+
+    assert "ssh_strict" not in _connect_args({**NODE, "ssh_strict": False})

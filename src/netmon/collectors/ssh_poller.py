@@ -12,6 +12,7 @@ import logging
 import os
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 import yaml
 from netmiko import ConnectHandler
@@ -34,15 +35,20 @@ def ping_command(target):
 
 
 def load_config(path):
+    path = Path(path)
     with open(path) as f:
         cfg = yaml.safe_load(f)
     defaults = cfg.get("defaults", {})
     nodes = [{**defaults, **n} for n in cfg["nodes"]]
+    for n in nodes:
+        # Relative to the config file, not to wherever the poller was started from.
+        if n.get("known_hosts"):
+            n["known_hosts"] = str((path.parent / n["known_hosts"]).resolve())
     return cfg["poll_interval_s"], nodes
 
 
 def _connect_args(node):
-    return {
+    args = {
         "device_type": node["device_type"],
         "host": node["host"],
         "port": node.get("port", 22),
@@ -50,6 +56,17 @@ def _connect_args(node):
         "password": os.environ.get(node["password_env"], ""),
         "conn_timeout": node.get("conn_timeout_s", 10),
     }
+    # Netmiko's default is to accept whatever host key the other end shows,
+    # which lets anything in the path pose as a router and collect the
+    # password (threat model, T1). Strict is the default here. A node with no
+    # matching entry in known_hosts simply fails to connect.
+    if node.get("ssh_strict", True):
+        args["ssh_strict"] = True
+        args["system_host_keys"] = False
+        if node.get("known_hosts"):
+            args["alt_host_keys"] = True
+            args["alt_key_file"] = node["known_hosts"]
+    return args
 
 
 class Poller:

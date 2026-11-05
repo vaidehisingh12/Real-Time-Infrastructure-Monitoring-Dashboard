@@ -10,6 +10,8 @@ defaults:
   username_env: NETMON_USER
   password_env: NETMON_PASS
   conn_timeout_s: 10
+  # Host keys are checked. Add each router with ssh-keyscan before first use.
+  known_hosts: known_hosts
 
 nodes:
   - name: R1
