@@ -13,6 +13,8 @@ dependencies = [
     "dash>=2.17",
     "plotly>=5.22",
     "pyyaml>=6.0",
+    "numpy>=1.26",
+    "psycopg[binary]>=3.2",
 ]
 
 [project.optional-dependencies]

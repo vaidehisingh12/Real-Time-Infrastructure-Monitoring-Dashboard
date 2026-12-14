@@ -120,3 +120,24 @@ timeouts, half-open sessions and prompt detection go wrong.
   its own `ip ospf network point-to-point` config. Both fixed, and a test was
   added. Recorded here because it's exactly the kind of fixture/parser
   mismatch the Phase 1 gate is about.
+
+## Where those nine stand now (14 Dec 2026)
+
+This file describes the Phase 0 baseline and is kept as it was. What has
+happened to each weakness since:
+
+| # | Weakness | Now |
+|---|---|---|
+| 1 | Sequential polling | **Open, now measured.** An unreachable node costs 10 s per cycle (Phase 1). Phase 4 was deferred. |
+| 2 | No retries / backoff | **Open.** Phase 4. |
+| 3 | All failures look the same | **Open, and made worse by F1**, where a healthy node is marked down because a ping took 10 s. |
+| 4 | Drift baseline in memory | **Open.** |
+| 5 | No persistence or retention | **Fixed.** `storage/postgres.py`, with `prune()` for retention. |
+| 6 | One detector, never evaluated | **Fixed.** Three detectors scored against injected faults, EWMA z-score is live (`docs/detector-evaluation.md`). The 811-alert rolling z-score caught 2 of 11 faults. |
+| 7 | No alert handling | **Partly.** Maintenance windows exist. Grouping and dedup don't: a flapping link opens a new alert per bounce. |
+| 8 | Counters vs rates | **Fixed.** Detectors see per-poll increases, and counter resets count as 0, not as a negative spike. |
+| 9 | One ping target per node | **Open.** |
+
+The pipeline now runs: poller → `PostgresStore` (or `MemoryStore`) and an
+optional JSON-lines file → `LiveDetector` (EWMA) → alerts table. See
+`src/netmon/pipeline.py`.

@@ -15,6 +15,8 @@ scoring three detectors against them.
 > false alarms once the nightly backup was declared, and caught slow
 > degradation 8× faster than a static threshold. All of it is measured on a
 > simulator, not a real network: see `docs/detector-evaluation.md`.
+> The live pipeline (poll → PostgreSQL + JSON lines → EWMA → alerts) runs
+> on that detector. Alert grouping and collector hardening were deferred.
 
 ## Running it
 
@@ -23,18 +25,27 @@ python -m venv .venv
 .venv/Scripts/activate      # or source .venv/bin/activate
 pip install -e ".[dev]"
 
-pytest -m "not sim"          # fast tests, a few seconds
+docker compose up -d         # PostgreSQL on 127.0.0.1:5433
+export NETMON_PG_DSN=postgresql://netmon:netmon-local-dev@127.0.0.1:5433/netmon
+
+pytest -m "not sim"          # fast tests, a few seconds (Postgres ones skip without the DSN)
 pytest -m sim                # simulator end to end, about 10 minutes
 python -m netmon.evaluation  # the Phase 2 detector comparison, about 3 minutes
+
+python -m netmon.pipeline --sim-days 2 --jsonl samples.jsonl   # fill Postgres from the simulator
 python -m netmon.ui.app      # http://127.0.0.1:8050
 ```
 
-There are no devices yet, so the dashboard runs on **fixture replay**: canned
-IOS output pushed through the real poller and parsers, with random noise
-added. Every number it shows is synthetic.
+There are no real routers here, so everything runs against the simulated
+fleet, and every number it shows is synthetic. Without `NETMON_PG_DSN` the
+pipeline keeps everything in memory, and the dashboard simulates a day at
+startup.
 
-To poll real routers, set `NETMON_USER` and `NETMON_PASS`, edit
-`config/nodes.yaml`, and run `python -m netmon.collectors.ssh_poller`.
+To poll real routers, set `NETMON_USER` and `NETMON_PASS`, list them in
+`config/nodes.yaml` with their host keys in `config/known_hosts`, and run
+`python -m netmon.pipeline`. To poll the simulator over real SSH instead,
+start `python -m netmon.collectors.simulator` and pass
+`--config config/nodes-sim.yaml` (see `docs/fault-scenarios.md`).
 
 ## Layout
 
@@ -47,11 +58,14 @@ src/netmon/collectors/         ssh_poller.py, parsers.py, replay.py,
 src/netmon/detection/          static.py, ewma.py, seasonal.py, and zscore.py (Phase 0)
 src/netmon/evaluation/         the two-week scoring run (python -m netmon.evaluation)
 config/detectors.yaml          per-metric detector settings, maintenance windows
-src/netmon/storage/memory.py   in-memory store (Phase 5 swaps this out)
+src/netmon/pipeline.py         the live loop: poll, store, detect (EWMA), alert, JSON lines
+src/netmon/storage/            postgres.py (samples + alerts), memory.py (tests, quick runs)
 src/netmon/ui/app.py           Dash app
+docker-compose.yml             local PostgreSQL
 tests/fixtures/cli/            IOS output, see SOURCES.md for where it's from
 docs/                          architecture, fault scenarios, detector evaluation,
                                audit notes, threat model
+results/                       measured output of Phase 1 and Phase 2 runs
 ```
 
 ## Plan
@@ -61,10 +75,12 @@ docs/                          architecture, fault scenarios, detector evaluatio
 | 0 | Audit the baseline: architecture, coverage, honest answers | done |
 | 1 | SSH simulator (paramiko) + 12 fault scenarios | done |
 | 2 | Compare static / EWMA / seasonal detectors | done |
-| 3 | Alert pipeline: dedup, grouping, inhibition, maintenance windows | next |
-| 4 | Collector reliability: timeouts, backoff, circuit breaker | |
-| 5 | TimescaleDB + cardinality budget | |
-| 6 | docker-compose, write-up | |
+| 3 | Alert pipeline: dedup, grouping, inhibition, maintenance windows | maintenance windows only, rest deferred |
+| 4 | Collector reliability: timeouts, backoff, circuit breaker | deferred |
+| 5 | TimescaleDB + cardinality budget | done as plain PostgreSQL |
+| 6 | docker-compose, write-up | done (Postgres only) |
+
+Phases 3 and 4 were cut back on 14 Dec 2026, see the progress log.
 
 ## Progress log
 
@@ -191,3 +207,46 @@ caveat is the simulator itself: Gaussian noise and an identical day every
 day, so the false-alarm figures are lower bounds. The training week couldn't
 tell EWMA thresholds 3 and 10 apart, which says more about the simulator
 than about the detector.
+
+**14 Dec 2026: live pipeline and PostgreSQL**
+
+`python -m netmon.pipeline` runs the whole loop. Each cycle's samples go to
+PostgreSQL (`storage/postgres.py`, one narrow table written with COPY), to
+an optional JSON-lines file, and through the EWMA detector, which opens and
+closes alerts in an `alerts` table. It uses the same `Tracker`, transforms
+and maintenance windows as the evaluation, and a test checks that over a
+simulated day the live alerts open at exactly the moments the batch scoring
+says they should. The dashboard now reads from Postgres (or simulates a day
+in memory) and plots the EWMA score under each series.
+
+Measured on one simulated day of the six-router fleet (Postgres 16 in
+Docker, on this laptop):
+- 150 rows per cycle, **432,000 a day**. Writing a cycle takes 3.5 ms
+  median, 7.5 ms p99. EWMA on a cycle takes 0.22 ms. Against a 30 s
+  interval both are noise. SSH polling (0.88 s per router, in sequence) is
+  where the time goes.
+- **73 MB a day** on disk, and the indexes (43 MB) are bigger than the data
+  (30 MB), because every row repeats node, metric and label as text. That's
+  about 2.2 GB a month at this size, without retention.
+- Reading one series for a day: 6.9 ms.
+
+**Plan change:** plain PostgreSQL instead of TimescaleDB. At 432k rows a
+day, one composite index is enough for every query the dashboard makes,
+and it's one less extension to install and explain. The size numbers above
+show where that stops being true: the next step would be a series table
+(an integer id instead of three text columns per row) and then Timescale
+compression. `prune()` exists for retention, but nothing schedules it yet.
+
+**Plan change:** Phases 3 and 4 are cut back. The point of the project was
+to measure detection, and that's done. What's left of them is real work,
+but it doesn't change any of the numbers above:
+- Phase 3: maintenance windows are in, because the evaluation needed them.
+  Grouping and dedup aren't, so a flapping link opens a new alert per
+  bounce, and a reboot alerts on every metric that moves.
+- Phase 4: nothing. The poller is still sequential with no backoff, an
+  unreachable router still costs 10 s per cycle, and F1 is still open.
+  `docs/architecture.md` now has a table of where each Phase 0 weakness
+  stands.
+- Phase 6 shrank to a compose file for Postgres. The pipeline and
+  dashboard run from the venv.
+

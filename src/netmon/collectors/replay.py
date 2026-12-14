@@ -1,4 +1,7 @@
-"""Fixture replay, so the dashboard has something to show before Phase 1.
+"""Fixture replay: the hand-written IOS output pushed through the real poller.
+
+This is what the dashboard ran on before the Phase 1 simulator existed. Now
+only the tests use it, as a quick check of the poller-to-store path.
 
 Being upfront about what this is: every node returns the same R1 fixture
 text, and the numbers are jittered with random noise afterwards so the graphs

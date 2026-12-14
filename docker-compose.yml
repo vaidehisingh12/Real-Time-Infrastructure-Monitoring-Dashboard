@@ -1,0 +1,26 @@
+# Local PostgreSQL for netmon. Bound to localhost only: this database ends up
+# holding the state of every router, which is worth not publishing to the LAN.
+#
+#   docker compose up -d
+#   export NETMON_PG_DSN=postgresql://netmon:netmon-local-dev@127.0.0.1:5433/netmon
+#
+# The password is a local-only default. Set NETMON_PG_PASSWORD to override.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: netmon
+      POSTGRES_DB: netmon
+      POSTGRES_PASSWORD: ${NETMON_PG_PASSWORD:-netmon-local-dev}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U netmon"]
+      interval: 2s
+      retries: 15
+
+volumes:
+  pgdata:
