@@ -1,0 +1,26 @@
+id: 11
+slug: reboot
+name: Sudden reboot
+expected: One root-cause alert only
+severity: critical
+notes: >-
+  R4 loses power and boots. Links come back after about 90 s, OSPF after
+  120 s, SSH after 150 s. Meanwhile R3 and R5 each lose a link and an
+  adjacency, and R3's pings to R4 fail.
+start_s: 72000        # Mon 20:00
+duration_s: 600
+test_step_s: 30
+effect: {type: reboot, device: R4}
+poll: [R4, R3]
+observe:
+  - {node: R4, metric: poll_ok, window: during, match: any, op: "==", value: 0}
+  - {node: R4, metric: uptime_s, window: during, match: any, op: "<", value: 600}
+  - {node: R3, metric: if_up, label: GigabitEthernet0/0, window: during, match: any, op: "==", value: 0}
+  - {node: R3, metric: ospf_full_neighbors, window: during, match: any, op: "==", value: 1}
+  # F1: five lost pings take 10 s on IOS, which is exactly Netmiko's read
+  # timeout. R3's poll dies, R3 gets marked poll_ok=0 although it's healthy,
+  # and the ping result is lost. Left failing on purpose. See the README.
+  - {node: R3, metric: ping_loss_pct, window: during, match: any, op: "==", value: 100, finding: F1}
+  - {node: R3, metric: poll_ok, window: during, match: all, op: "==", value: 1, finding: F1}
+  - {node: R4, metric: poll_ok, window: after, match: all, op: "==", value: 1}
+  - {node: R3, metric: ospf_full_neighbors, window: after, match: all, op: "==", value: 2}

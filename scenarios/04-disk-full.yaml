@@ -1,0 +1,14 @@
+id: 4
+slug: disk-full
+name: Disk at 92%
+expected: High, within one poll
+severity: high
+notes: A crashinfo file lands on R5's flash and takes it to 92% used.
+start_s: 43200        # Mon 12:00
+duration_s: 600
+test_step_s: 60
+effect: {type: disk_fill, device: R5, target_pct: 92, filename: crashinfo_20261102-120000}
+poll: [R5]
+observe:
+  - {node: R5, metric: flash_used_pct, window: during, match: all, op: ">=", value: 91.5}
+  - {node: R5, metric: flash_used_pct, window: after, match: all, op: "<", value: 50}

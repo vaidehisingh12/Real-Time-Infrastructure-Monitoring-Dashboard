@@ -1,0 +1,22 @@
+# Poller config for the simulated fleet (config/fleet-sim.yaml). Pointing the
+# poller at this file instead of nodes.yaml is the only change needed to
+# switch from real routers to the simulator.
+
+poll_interval_s: 30
+defaults:
+  device_type: cisco_ios
+  # Separate env vars from the real fleet, so the sim password can never
+  # end up being sent to a real router.
+  username_env: NETMON_SIM_USER
+  password_env: NETMON_SIM_PASS
+  conn_timeout_s: 10
+  # Written by the simulator on startup.
+  known_hosts: ../.sim/known_hosts
+
+nodes:
+  - {name: R1, host: 127.0.0.1, port: 2201, ping_target: 10.255.0.2}
+  - {name: R2, host: 127.0.0.1, port: 2202, ping_target: 10.255.0.3}
+  - {name: R3, host: 127.0.0.1, port: 2203, ping_target: 10.255.0.4}
+  - {name: R4, host: 127.0.0.1, port: 2204, ping_target: 10.255.0.5}
+  - {name: R5, host: 127.0.0.1, port: 2205, ping_target: 10.255.0.6}
+  - {name: R6, host: 127.0.0.1, port: 2206, ping_target: 10.255.0.1}

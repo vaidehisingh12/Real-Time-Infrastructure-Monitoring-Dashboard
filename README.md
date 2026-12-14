@@ -10,9 +10,9 @@ day, how fast it catches each type of fault, and what it misses. To get there
 I'm building a simulated fleet that can inject twelve known faults, then
 scoring three detectors against them.
 
-> **Status:** baseline built and audited (Phase 0). Nothing below the
-> Phase 0 line has been measured yet. See `docs/phase0-answers.md` for where
-> things honestly stand.
+> **Status:** Phase 1 done: a simulated six-router fleet that the real
+> poller logs into over SSH, and twelve fault scenarios it has been checked
+> against. Detection hasn't been scored yet (Phase 2).
 
 ## Running it
 
@@ -21,7 +21,8 @@ python -m venv .venv
 .venv/Scripts/activate      # or source .venv/bin/activate
 pip install -e ".[dev]"
 
-pytest --cov=netmon          # 37 tests
+pytest -m "not sim"          # fast tests, a few seconds
+pytest -m sim                # simulator over real SSH, about 6 minutes
 python -m netmon.ui.app      # http://127.0.0.1:8050
 ```
 
@@ -36,7 +37,10 @@ To poll real routers, set `NETMON_USER` and `NETMON_PASS`, edit
 
 ```
 config/nodes.yaml              six routers, poll interval, timeouts
-src/netmon/collectors/         ssh_poller.py, parsers.py, replay.py
+config/fleet-sim.yaml          the simulated fleet; nodes-sim.yaml points the poller at it
+scenarios/                     the twelve faults, with the ground truth for each
+src/netmon/collectors/         ssh_poller.py, parsers.py, replay.py,
+                               simulator.py, ios_render.py, scheduler.py
 src/netmon/detection/zscore.py rolling z-score, the only detector so far
 src/netmon/storage/memory.py   in-memory store (Phase 5 swaps this out)
 src/netmon/ui/app.py           Dash app
@@ -49,8 +53,8 @@ docs/                          architecture, audit notes, threat model
 | Phase | What | Status |
 |---|---|---|
 | 0 | Audit the baseline: architecture, coverage, honest answers | done |
-| 1 | SSH simulator (paramiko) + 12 fault scenarios | next |
-| 2 | Compare static / EWMA / seasonal detectors | |
+| 1 | SSH simulator (paramiko) + 12 fault scenarios | done |
+| 2 | Compare static / EWMA / seasonal detectors | next |
 | 3 | Alert pipeline: dedup, grouping, inhibition, maintenance windows | |
 | 4 | Collector reliability: timeouts, backoff, circuit breaker | |
 | 5 | TimescaleDB + cardinality budget | |
@@ -110,3 +114,32 @@ host keys by default (`ssh_strict=False` accepts any key). So anyone sitting
 between the poller and a router can pretend to be the router and collect the
 shared admin password. Fixing it is on the list before the Phase 1 poller
 freeze, so the simulator can be built with stable host keys.
+
+**5 Nov 2026: Phase 1, simulator and fault scenarios**
+
+The simulator is six fake ISR 2911s, each a paramiko SSH server on its own
+port, rendering IOS 15.7 output from a device model. The renderer reproduces
+every hand-written fixture byte for byte, so the parsers are tested against
+the same text either way. Twelve scenarios sit on top (`scenarios/`,
+explained in `docs/fault-scenarios.md`), each with an `observe` list of what
+the poller should see.
+
+Results (`results/phase1-scenarios.json`, `pytest -m sim`):
+- The frozen poller, over real SSH, satisfied 44 of 44 ground-truth rules
+  across all 12 scenarios, in 278 polls. The parsers needed no changes.
+- A normal poll takes **0.88 s** (median). With 2 of 5 pings lost it takes
+  5 s, and an unreachable router costs the full **10 s** timeout every
+  cycle, which delays every router after it in the sequential loop.
+
+**Finding F1.** When R4 reboots, R3's five pings to it are all lost. On IOS
+that takes 2 s × 5 = 10 s, which is exactly Netmiko's default read timeout.
+So R3's poll dies halfway, R3 gets marked `poll_ok=0` for four polls even
+though it's healthy, and the 100% ping loss (the one signal that says R4 is
+gone) is never recorded. The scenario test keeps these two rules failing on
+purpose and fails if they ever start passing, so this can't be quietly
+fixed without the write-up changing. The fix (a longer timeout on the ping
+command, or a shorter ping) belongs with Phase 4's collector work.
+
+The poller and parsers are frozen by hash (`tests/test_freeze.py`). Netmiko
+host-key checking was switched on before the freeze (threat model T1), so
+the simulator writes its own host keys and the poller verifies them.

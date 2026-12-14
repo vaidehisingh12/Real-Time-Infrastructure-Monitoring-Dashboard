@@ -1,0 +1,16 @@
+id: 9
+slug: interface-flap
+name: Interface flapping
+expected: One grouped alert, not many
+severity: medium
+notes: R4 Gi0/0 (to R5) drops for 30 s out of every 90 s for ten minutes.
+start_s: 61200        # Mon 17:00
+duration_s: 600
+test_step_s: 30
+effect: {type: interface_flap, device: R4, interface: GigabitEthernet0/0, period_s: 90, down_s: 30}
+poll: [R4]
+observe:
+  - {node: R4, metric: if_up, label: GigabitEthernet0/0, window: during, match: any, op: "==", value: 0}
+  - {node: R4, metric: if_up, label: GigabitEthernet0/0, window: during, match: any, op: "==", value: 1}
+  - {node: R4, metric: if_resets, label: GigabitEthernet0/0, window: during, match: change, op: ">=", value: 5}
+  - {node: R4, metric: if_up, label: GigabitEthernet0/0, window: after, match: all, op: "==", value: 1}

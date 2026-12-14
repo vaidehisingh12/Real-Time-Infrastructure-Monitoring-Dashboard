@@ -1,0 +1,18 @@
+id: 10
+slug: gradual-degradation
+name: Gradual 30-minute degradation
+expected: Alert before static threshold fires
+severity: medium
+notes: >-
+  RTT from R2 to R3 climbs in a straight line from about 2 ms to 150 ms over
+  30 minutes, with no loss. A static 100 ms threshold would only fire about
+  two thirds of the way through.
+start_s: 64800        # Mon 18:00
+duration_s: 1800
+test_step_s: 120
+effect: {type: gradual_latency, device: R2, to_ms: 150}
+poll: [R2]
+observe:
+  - {node: R2, metric: ping_rtt_avg_ms, window: during, match: change, op: ">=", value: 100}
+  - {node: R2, metric: ping_loss_pct, window: during, match: all, op: "==", value: 0}
+  - {node: R2, metric: ping_rtt_avg_ms, window: after, match: all, op: "<", value: 10}

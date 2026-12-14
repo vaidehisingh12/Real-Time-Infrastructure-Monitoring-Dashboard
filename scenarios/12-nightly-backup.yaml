@@ -1,0 +1,19 @@
+id: 12
+slug: nightly-backup
+name: Expected nightly backup load
+expected: No alert
+severity: none
+notes: >-
+  Every night at 02:00 R1 pushes its archive to the backup server for 20
+  minutes. CPU up about 50 points, about 80 Mbit/s out of Gi0/0, at the
+  quietest time of day. Normal behaviour that looks exactly like a fault.
+start_s: 7200         # Mon 02:00, then every day
+duration_s: 1200
+repeat: daily
+test_step_s: 120
+effect: {type: backup_load, device: R1, interface: GigabitEthernet0/0, cpu_add: 50, out_bps: 80000000}
+poll: [R1]
+observe:
+  - {node: R1, metric: cpu_5s, window: during, match: all, op: ">=", value: 40}
+  - {node: R1, metric: if_out_bps, label: GigabitEthernet0/0, window: during, match: all, op: ">=", value: 50000000}
+  - {node: R1, metric: cpu_5s, window: after, match: all, op: "<", value: 20}

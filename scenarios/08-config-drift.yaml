@@ -1,0 +1,14 @@
+id: 8
+slug: config-drift
+name: Config drift from baseline
+expected: High
+severity: high
+notes: Someone turns telnet back on for R1's vty lines, then rolls it back ten minutes later.
+start_s: 57600        # Mon 16:00
+duration_s: 600
+test_step_s: 60
+effect: {type: config_drift, device: R1, find: " transport input ssh", replace: " transport input telnet ssh"}
+poll: [R1]
+observe:
+  - {node: R1, metric: config_changed, window: during, match: all, op: "==", value: 1}
+  - {node: R1, metric: config_changed, window: after, match: all, op: "==", value: 0}

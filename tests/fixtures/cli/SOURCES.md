@@ -21,3 +21,16 @@ exact: column positions, blank lines, and the trailing space IOS leaves after
 **Known risk:** nobody has diffed these against a live device yet. If Phase 1
 shows a real capture differs, the fixture is what's wrong. The parser does not
 get adjusted to fit, and the difference gets written up as a finding.
+
+## Details the simulator renders that nobody has checked yet
+
+The simulator (`src/netmon/collectors/ios_render.py`) reproduces every file
+above byte for byte (`tests/test_ios_render.py`). It also prints a few things
+no fixture covers, and these are guesses until checked against a real router:
+
+- `show ip ospf neighbor` with no neighbours at all: just the blank line, no header.
+- `show interfaces` on a link that's down but not shut: `Auto Duplex, Auto Speed`.
+- `show version` right after a reboot: under a minute shows as `0 minutes`.
+- The process table under `show processes cpu` and `show processes memory`
+  (only the summary lines are filtered out and parsed).
+- `% Invalid input` caret position for commands with leading spaces.

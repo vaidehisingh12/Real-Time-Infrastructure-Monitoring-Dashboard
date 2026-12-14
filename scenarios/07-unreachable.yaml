@@ -1,0 +1,18 @@
+id: 7
+slug: unreachable
+name: Device unreachable
+expected: No downstream metric alerts for that node
+severity: critical
+notes: >-
+  The poller loses its path to R6 for ten minutes. R6 keeps routing, so its
+  neighbours see nothing wrong. TCP connects but no SSH banner ever arrives.
+start_s: 54000        # Mon 15:00
+duration_s: 600
+test_step_s: 120
+effect: {type: unreachable, device: R6}
+poll: [R6, R5]
+observe:
+  - {node: R6, metric: poll_ok, window: during, match: all, op: "==", value: 0}
+  - {node: R5, metric: poll_ok, window: during, match: all, op: "==", value: 1}
+  - {node: R5, metric: ospf_full_neighbors, window: during, match: all, op: "==", value: 2}
+  - {node: R6, metric: poll_ok, window: after, match: all, op: "==", value: 1}

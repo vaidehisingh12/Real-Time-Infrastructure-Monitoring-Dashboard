@@ -1,0 +1,18 @@
+id: 6
+slug: ospf-flap
+name: Routing adjacency flap
+expected: Medium, deduplicated
+severity: medium
+notes: >-
+  The R3-R4 adjacency drops and rebuilds every two minutes while the link
+  itself stays up (think MTU mismatch or a timer problem).
+start_s: 50400        # Mon 14:00
+duration_s: 600
+test_step_s: 30
+effect: {type: ospf_flap, device: R3, interface: GigabitEthernet0/0, period_s: 120}
+poll: [R3]
+observe:
+  - {node: R3, metric: ospf_full_neighbors, window: during, match: any, op: "==", value: 1}
+  - {node: R3, metric: ospf_full_neighbors, window: during, match: any, op: "==", value: 2}
+  - {node: R3, metric: if_up, label: GigabitEthernet0/0, window: during, match: all, op: "==", value: 1}
+  - {node: R3, metric: ospf_full_neighbors, window: after, match: all, op: "==", value: 2}

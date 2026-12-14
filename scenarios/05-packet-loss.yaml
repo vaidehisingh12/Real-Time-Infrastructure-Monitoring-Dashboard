@@ -1,0 +1,16 @@
+id: 5
+slug: packet-loss
+name: Packet loss / latency spike
+expected: Medium
+severity: medium
+notes: Dirty link from R5 toward R6. 40% loss, +30 ms, CRC errors counting up on R5 Gi0/0.
+start_s: 46800        # Mon 13:00
+duration_s: 600
+test_step_s: 60
+effect: {type: packet_loss, device: R5, loss: 0.4, extra_rtt_ms: 30, crc_per_min: 6}
+poll: [R5]
+observe:
+  - {node: R5, metric: ping_loss_pct, window: during, match: all, op: ">=", value: 40}
+  - {node: R5, metric: ping_rtt_avg_ms, window: during, match: all, op: ">=", value: 30}
+  - {node: R5, metric: if_crc, label: GigabitEthernet0/0, window: during, match: change, op: ">=", value: 30}
+  - {node: R5, metric: ping_loss_pct, window: after, match: all, op: "==", value: 0}

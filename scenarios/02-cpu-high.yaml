@@ -1,0 +1,15 @@
+id: 2
+slug: cpu-high
+name: Sustained CPU at 95%
+expected: High, within 60s
+severity: high
+notes: A runaway process pins R4's CPU.
+start_s: 36000        # Mon 10:00
+duration_s: 300
+test_step_s: 30
+effect: {type: cpu_high, device: R4, level: 95}
+poll: [R4]
+observe:
+  - {node: R4, metric: cpu_5s, window: during, match: all, op: ">=", value: 90}
+  - {node: R4, metric: cpu_5m, window: during, match: change, op: ">=", value: 50}
+  - {node: R4, metric: cpu_5s, window: after, match: all, op: "<", value: 20}

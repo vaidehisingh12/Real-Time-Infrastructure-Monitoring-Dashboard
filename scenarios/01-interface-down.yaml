@@ -1,0 +1,17 @@
+id: 1
+slug: interface-down
+name: Interface down
+expected: Critical, immediate
+severity: critical
+notes: Link between R2 and R3 loses carrier. Both ends go down and the R2-R3 adjacency drops.
+start_s: 32400        # Mon 09:00
+duration_s: 300
+test_step_s: 30
+effect: {type: interface_down, device: R2, interface: GigabitEthernet0/0}
+poll: [R2, R3]
+observe:
+  - {node: R2, metric: if_up, label: GigabitEthernet0/0, window: during, match: all, op: "==", value: 0}
+  - {node: R3, metric: if_up, label: GigabitEthernet0/1, window: during, match: all, op: "==", value: 0}
+  - {node: R2, metric: ospf_full_neighbors, window: during, match: all, op: "==", value: 1}
+  - {node: R2, metric: if_up, label: GigabitEthernet0/0, window: after, match: all, op: "==", value: 1}
+  - {node: R2, metric: if_resets, label: GigabitEthernet0/0, window: after, match: all, op: ">=", value: 1}

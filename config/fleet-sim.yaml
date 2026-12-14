@@ -1,0 +1,93 @@
+# The simulated fleet: six ISR 2911s in a ring, R1-R2-R3-R4-R5-R6-R1,
+# OSPF area 0 everywhere, point-to-point links.
+#
+# The simulator reads this file. The poller reads config/nodes-sim.yaml.
+# The two have to agree on hostnames and ports.
+
+listen: 127.0.0.1
+seed: 7
+username: netmon
+password: sim-only-not-a-real-secret
+
+# Sim time zero for scripted runs (tests, the evaluation runner). A Monday,
+# so weekday/weekend patterns line up with the calendar.
+epoch: 2026-11-02T00:00:00Z
+
+devices:
+  - hostname: R1
+    port: 2201
+    loopback: 10.255.0.1
+    ping_target: 10.255.0.2
+    uptime_at_epoch_s: 188220      # 2 days, 4 hours, 17 minutes
+    cpu_base: 4
+    mem_used_pct: 23.9
+    last_config_change: "18:02:31 UTC Fri Oct 30 2026"
+    interfaces:
+      - {name: GigabitEthernet0/0, ip: 10.0.12.1/30, peer: R2, description: to R2, traffic_bps: 400000}
+      - {name: GigabitEthernet0/1, ip: 10.0.16.1/30, peer: R6, description: to R6, traffic_bps: 100000}
+      - {name: GigabitEthernet0/2, shutdown: true}
+
+  - hostname: R2
+    port: 2202
+    loopback: 10.255.0.2
+    ping_target: 10.255.0.3
+    uptime_at_epoch_s: 1213260
+    cpu_base: 6
+    mem_used_pct: 27.4
+    last_config_change: "09:14:50 UTC Tue Oct 13 2026"
+    interfaces:
+      - {name: GigabitEthernet0/0, ip: 10.0.23.1/30, peer: R3, description: to R3, traffic_bps: 350000}
+      - {name: GigabitEthernet0/1, ip: 10.0.12.2/30, peer: R1, description: to R1, traffic_bps: 400000}
+      - {name: GigabitEthernet0/2, shutdown: true}
+
+  - hostname: R3
+    port: 2203
+    loopback: 10.255.0.3
+    ping_target: 10.255.0.4
+    uptime_at_epoch_s: 4389720
+    cpu_base: 8
+    mem_used_pct: 31.2
+    last_config_change: "16:40:07 UTC Mon Sep 07 2026"
+    interfaces:
+      - {name: GigabitEthernet0/0, ip: 10.0.34.1/30, peer: R4, description: to R4, traffic_bps: 600000}
+      - {name: GigabitEthernet0/1, ip: 10.0.23.2/30, peer: R2, description: to R2, traffic_bps: 350000}
+      - {name: GigabitEthernet0/2, shutdown: true}
+
+  - hostname: R4
+    port: 2204
+    loopback: 10.255.0.4
+    ping_target: 10.255.0.5
+    uptime_at_epoch_s: 612480
+    cpu_base: 5
+    mem_used_pct: 25.8
+    last_config_change: "11:02:19 UTC Wed Oct 21 2026"
+    interfaces:
+      - {name: GigabitEthernet0/0, ip: 10.0.45.1/30, peer: R5, description: to R5, traffic_bps: 250000}
+      - {name: GigabitEthernet0/1, ip: 10.0.34.2/30, peer: R3, description: to R3, traffic_bps: 600000}
+      - {name: GigabitEthernet0/2, shutdown: true}
+
+  - hostname: R5
+    port: 2205
+    loopback: 10.255.0.5
+    ping_target: 10.255.0.6
+    uptime_at_epoch_s: 2592120
+    cpu_base: 3
+    mem_used_pct: 22.1
+    last_config_change: "07:55:41 UTC Thu Oct 01 2026"
+    interfaces:
+      - {name: GigabitEthernet0/0, ip: 10.0.56.1/30, peer: R6, description: to R6, traffic_bps: 150000}
+      - {name: GigabitEthernet0/1, ip: 10.0.45.2/30, peer: R4, description: to R4, traffic_bps: 250000}
+      - {name: GigabitEthernet0/2, shutdown: true}
+
+  - hostname: R6
+    port: 2206
+    loopback: 10.255.0.6
+    ping_target: 10.255.0.1
+    uptime_at_epoch_s: 95400
+    cpu_base: 4
+    mem_used_pct: 34.6
+    last_config_change: "21:30:12 UTC Fri Oct 30 2026"
+    interfaces:
+      - {name: GigabitEthernet0/0, ip: 10.0.16.2/30, peer: R1, description: to R1, traffic_bps: 100000}
+      - {name: GigabitEthernet0/1, ip: 10.0.56.2/30, peer: R5, description: to R5, traffic_bps: 150000}
+      - {name: GigabitEthernet0/2, shutdown: true}
