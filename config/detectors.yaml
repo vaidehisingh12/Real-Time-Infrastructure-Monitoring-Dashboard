@@ -1,0 +1,88 @@
+# How each metric is treated by the detectors.
+#
+# transform:  raw    - use the value as polled
+#             delta  - per-poll increase of a counter (negative = counter
+#                      reset after a reboot, clamped to 0)
+#             reset  - 1 on the poll where the value went down, else 0
+#                      (uptime only: a smaller uptime means it rebooted)
+# direction:  which way is bad. up, down or both.
+# static:     the fixed threshold the static detector uses. Missing means
+#             the static detector doesn't watch that metric, which is
+#             normal: nobody writes a fixed threshold for traffic.
+# for_polls:  override of alert.for_polls below. State metrics (a link,
+#             an adjacency, a config) fire on the first poll: they're
+#             exact, there's no noise to protect against, and waiting for a
+#             second poll hides anything shorter than a minute. Run 1 missed
+#             the interface flap entirely because of that.
+# floor:      smallest spread the z-score detectors will divide by. Without
+#             it, a series that never moves (if_up, poll_ok) has a spread of
+#             0, and the first change is either infinite or skipped. The
+#             Phase 0 rolling z-score skipped it.
+
+metrics:
+  cpu_5s:              {transform: raw,   direction: up,   static: [">=", 80], floor: 2}
+  cpu_1m:              {transform: raw,   direction: up,   static: [">=", 80], floor: 2}
+  cpu_5m:              {transform: raw,   direction: up,   static: [">=", 80], floor: 2}
+  mem_used_pct:        {transform: raw,   direction: up,   static: [">=", 80], floor: 1}
+  flash_used_pct:      {transform: raw,   direction: up,   static: [">=", 90], floor: 0.5}
+  if_up:               {transform: raw,   direction: down, static: ["<", 1],   floor: 0.1, for_polls: 1}
+  if_in_bps:           {transform: raw,   direction: both,                     floor: 50000}
+  if_out_bps:          {transform: raw,   direction: both,                     floor: 50000}
+  if_in_errors:        {transform: delta, direction: up,   static: [">", 0],   floor: 0.5}
+  if_crc:              {transform: delta, direction: up,   static: [">", 0],   floor: 0.5}
+  if_out_errors:       {transform: delta, direction: up,   static: [">", 0],   floor: 0.5}
+  if_resets:           {transform: delta, direction: up,   static: [">", 0],   floor: 0.5, for_polls: 1}
+  # Every router in the ring has two neighbours. A static rule has to be
+  # told that; the other two detectors learn it.
+  ospf_full_neighbors: {transform: raw,   direction: down, static: ["<", 2],   floor: 0.1, for_polls: 1}
+  uptime_s:            {transform: reset, direction: up,   static: [">", 0],   floor: 0.1, for_polls: 1}
+  config_changed:      {transform: raw,   direction: up,   static: [">", 0],   floor: 0.1, for_polls: 1}
+  ping_loss_pct:       {transform: raw,   direction: up,   static: [">=", 20], floor: 5}
+  ping_rtt_avg_ms:     {transform: raw,   direction: up,   static: [">=", 50], floor: 1}
+  poll_ok:             {transform: raw,   direction: down, static: ["<", 1],   floor: 0.1, for_polls: 1}
+
+# Shared by all detectors, so the comparison is about the scoring method and
+# not about one of them getting a gentler alert rule.
+alert:
+  # Score has to be over the threshold on this many polls in a row before an
+  # alert fires (Prometheus calls it `for:`). Costs 30 s of latency, and is
+  # the difference between a usable detector and one that pages on noise.
+  for_polls: 2
+  # An alert episode ends once its series has been quiet for this many polls.
+  clear_polls: 2
+
+ewma:
+  alpha: 0.05          # about 20 polls (10 min) of memory
+  warmup_polls: 20
+  # While a point scores above this it doesn't update the baseline, so a
+  # sustained fault isn't learned as normal within minutes. After hold_max
+  # polls it's accepted as the new normal anyway, or a permanent level
+  # change would alert forever.
+  hold_z: 3
+  hold_max: 20
+
+seasonal:
+  slot_min: 30         # baseline per half hour of the day...
+  split_weekend: true  # ...kept separately for weekdays and weekends
+  days_kept: 5
+  min_days: 2          # no score for a slot until it has two days of history
+
+# Work everyone knows about. An alert that opens on that node inside one of
+# these is dropped, whichever detector raised it. Times are UTC.
+maintenance:
+  - {node: R1, daily_at: "02:00", minutes: 20, why: nightly config/archive backup}
+
+# Thresholds for the two z-score detectors are not hand-picked. The
+# evaluation tries each of these on the fault-free training week and keeps
+# the lowest one that stays within the false-alarm budget, then scores the
+# test week with it.
+tuning:
+  thresholds: [3, 3.5, 4, 5, 6, 8, 10]
+  max_false_episodes_per_day: 2
+
+# What the live pipeline (python -m netmon.pipeline) runs. Picked by the
+# Phase 2 evaluation, docs/detector-evaluation.md: EWMA at the threshold the
+# training week chose.
+live:
+  detector: ewma
+  threshold: 3

@@ -12,6 +12,8 @@ duration_s: 1800
 test_step_s: 120
 effect: {type: gradual_latency, device: R2, to_ms: 150}
 poll: [R2]
+detect_on:
+  - {node: R2, metric: ping_rtt_avg_ms}
 observe:
   - {node: R2, metric: ping_rtt_avg_ms, window: during, match: change, op: ">=", value: 100}
   - {node: R2, metric: ping_loss_pct, window: during, match: all, op: "==", value: 0}

@@ -9,6 +9,8 @@ duration_s: 600
 test_step_s: 60
 effect: {type: config_drift, device: R1, find: " transport input ssh", replace: " transport input telnet ssh"}
 poll: [R1]
+detect_on:
+  - {node: R1, metric: config_changed}
 observe:
   - {node: R1, metric: config_changed, window: during, match: all, op: "==", value: 1}
   - {node: R1, metric: config_changed, window: after, match: all, op: "==", value: 0}

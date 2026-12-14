@@ -13,6 +13,8 @@ repeat: daily
 test_step_s: 120
 effect: {type: backup_load, device: R1, interface: GigabitEthernet0/0, cpu_add: 50, out_bps: 80000000}
 poll: [R1]
+# Nothing: any alert during the backup is a false alarm.
+detect_on: []
 observe:
   - {node: R1, metric: cpu_5s, window: during, match: all, op: ">=", value: 40}
   - {node: R1, metric: if_out_bps, label: GigabitEthernet0/0, window: during, match: all, op: ">=", value: 50000000}

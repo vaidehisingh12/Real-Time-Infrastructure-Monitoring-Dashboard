@@ -1,4 +1,6 @@
-"""Rolling z-score detector. Right now it's the only one.
+"""Rolling z-score detector: the Phase 0 baseline. Nothing live uses it any
+more (that's ewma.py). It stays so the Phase 2 evaluation can show what the
+replacement fixed, scored the same way.
 
 For each point, compare it to the mean and std of the previous `window`
 points. Two or more std away is a warning, three or more is critical.
@@ -9,7 +11,7 @@ history is perfectly flat (if_up sitting at 1, the neighbour count sitting at
 interface going down therefore isn't flagged on the poll where it happens.
 It's flagged on the next one, once the 0 is in the window, and the alert
 fades again as the window fills up with zeros. So it's one poll late and
-temporary. Phase 2 puts a static threshold detector next to it.
+temporary. In the Phase 2 evaluation it caught 2 of the 11 faults.
 """
 
 import pandas as pd

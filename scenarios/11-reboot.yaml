@@ -12,6 +12,15 @@ duration_s: 600
 test_step_s: 30
 effect: {type: reboot, device: R4}
 poll: [R4, R3]
+# R4 itself, and what its neighbours see of it going away.
+detect_on:
+  - {node: R4, metric: poll_ok}
+  - {node: R4, metric: uptime_s}
+  - {node: R3, metric: if_up, label: GigabitEthernet0/0}
+  - {node: R5, metric: if_up, label: GigabitEthernet0/1}
+  - {node: R3, metric: ospf_full_neighbors}
+  - {node: R5, metric: ospf_full_neighbors}
+  - {node: R3, metric: ping_loss_pct}
 observe:
   - {node: R4, metric: poll_ok, window: during, match: any, op: "==", value: 0}
   - {node: R4, metric: uptime_s, window: during, match: any, op: "<", value: 600}

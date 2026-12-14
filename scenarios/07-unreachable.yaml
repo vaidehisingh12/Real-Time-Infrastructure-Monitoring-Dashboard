@@ -11,6 +11,9 @@ duration_s: 600
 test_step_s: 120
 effect: {type: unreachable, device: R6}
 poll: [R6, R5]
+# Only R6 itself. R5 alerting here would be a false alarm, not a catch.
+detect_on:
+  - {node: R6, metric: poll_ok}
 observe:
   - {node: R6, metric: poll_ok, window: during, match: all, op: "==", value: 0}
   - {node: R5, metric: poll_ok, window: during, match: all, op: "==", value: 1}

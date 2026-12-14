@@ -9,6 +9,16 @@ duration_s: 600
 test_step_s: 30
 effect: {type: interface_flap, device: R4, interface: GigabitEthernet0/0, period_s: 90, down_s: 30}
 poll: [R4]
+detect_on:
+  - {node: R4, metric: if_up, label: GigabitEthernet0/0}
+  - {node: R5, metric: if_up, label: GigabitEthernet0/1}
+  - {node: R4, metric: if_resets, label: GigabitEthernet0/0}
+  - {node: R4, metric: if_in_bps, label: GigabitEthernet0/0}
+  - {node: R4, metric: if_out_bps, label: GigabitEthernet0/0}
+  - {node: R5, metric: if_in_bps, label: GigabitEthernet0/1}
+  - {node: R5, metric: if_out_bps, label: GigabitEthernet0/1}
+  - {node: R4, metric: ospf_full_neighbors}
+  - {node: R5, metric: ospf_full_neighbors}
 observe:
   - {node: R4, metric: if_up, label: GigabitEthernet0/0, window: during, match: any, op: "==", value: 0}
   - {node: R4, metric: if_up, label: GigabitEthernet0/0, window: during, match: any, op: "==", value: 1}

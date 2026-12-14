@@ -9,6 +9,11 @@ duration_s: 600
 test_step_s: 60
 effect: {type: packet_loss, device: R5, loss: 0.4, extra_rtt_ms: 30, crc_per_min: 6}
 poll: [R5]
+detect_on:
+  - {node: R5, metric: ping_loss_pct}
+  - {node: R5, metric: ping_rtt_avg_ms}
+  - {node: R5, metric: if_crc, label: GigabitEthernet0/0}
+  - {node: R5, metric: if_in_errors, label: GigabitEthernet0/0}
 observe:
   - {node: R5, metric: ping_loss_pct, window: during, match: all, op: ">=", value: 40}
   - {node: R5, metric: ping_rtt_avg_ms, window: during, match: all, op: ">=", value: 30}

@@ -9,6 +9,18 @@ duration_s: 300
 test_step_s: 30
 effect: {type: interface_down, device: R2, interface: GigabitEthernet0/0}
 poll: [R2, R3]
+# Where an alert counts as catching this fault (Phase 2 scoring). Both
+# ends of the link, and the adjacency that rides on it.
+detect_on:
+  - {node: R2, metric: if_up, label: GigabitEthernet0/0}
+  - {node: R3, metric: if_up, label: GigabitEthernet0/1}
+  - {node: R2, metric: if_resets, label: GigabitEthernet0/0}
+  - {node: R2, metric: if_in_bps, label: GigabitEthernet0/0}
+  - {node: R2, metric: if_out_bps, label: GigabitEthernet0/0}
+  - {node: R3, metric: if_in_bps, label: GigabitEthernet0/1}
+  - {node: R3, metric: if_out_bps, label: GigabitEthernet0/1}
+  - {node: R2, metric: ospf_full_neighbors}
+  - {node: R3, metric: ospf_full_neighbors}
 observe:
   - {node: R2, metric: if_up, label: GigabitEthernet0/0, window: during, match: all, op: "==", value: 0}
   - {node: R3, metric: if_up, label: GigabitEthernet0/1, window: during, match: all, op: "==", value: 0}

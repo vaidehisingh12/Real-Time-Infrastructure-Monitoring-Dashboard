@@ -11,6 +11,10 @@ duration_s: 600
 test_step_s: 30
 effect: {type: ospf_flap, device: R3, interface: GigabitEthernet0/0, period_s: 120}
 poll: [R3]
+# The flap shows on both ends of the adjacency.
+detect_on:
+  - {node: R3, metric: ospf_full_neighbors}
+  - {node: R4, metric: ospf_full_neighbors}
 observe:
   - {node: R3, metric: ospf_full_neighbors, window: during, match: any, op: "==", value: 1}
   - {node: R3, metric: ospf_full_neighbors, window: during, match: any, op: "==", value: 2}

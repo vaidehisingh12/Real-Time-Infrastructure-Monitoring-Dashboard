@@ -1,0 +1,400 @@
+{
+  "train_days": 7.0,
+  "test_clean_days": 6.83,
+  "detectors": {
+    "static": {
+      "threshold": 0.5,
+      "within_budget_on_training_week": true,
+      "sweep": [
+        {
+          "threshold": 0.5,
+          "train_false_per_day": 0.0
+        }
+      ],
+      "faults_caught": 10,
+      "faults_total": 11,
+      "median_latency_s": 13.0,
+      "false_alarms_per_day": 0.0,
+      "false_alarms": 0,
+      "false_alarms_by_metric": {},
+      "backup_nights_alerted": "0/7",
+      "no_maintenance_windows": {
+        "false_alarms_per_day": 0.0,
+        "backup_nights_alerted": "0/7"
+      },
+      "collateral_episodes": 77,
+      "per_fault": {
+        "1": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R2/if_up/GigabitEthernet0/0"
+        },
+        "2": {
+          "caught": true,
+          "latency_s": 43,
+          "first_alert_on": "R4/cpu_5s"
+        },
+        "3": {
+          "caught": false,
+          "latency_s": null,
+          "first_alert_on": null
+        },
+        "4": {
+          "caught": true,
+          "latency_s": 43,
+          "first_alert_on": "R5/flash_used_pct"
+        },
+        "5": {
+          "caught": true,
+          "latency_s": 43,
+          "first_alert_on": "R5/if_in_errors/GigabitEthernet0/0"
+        },
+        "6": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R3/ospf_full_neighbors"
+        },
+        "7": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R6/poll_ok"
+        },
+        "8": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R1/config_changed"
+        },
+        "9": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R4/if_up/GigabitEthernet0/0"
+        },
+        "10": {
+          "caught": true,
+          "latency_s": 613,
+          "first_alert_on": "R2/ping_rtt_avg_ms"
+        },
+        "11": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R3/if_up/GigabitEthernet0/0"
+        }
+      }
+    },
+    "ewma": {
+      "threshold": 3,
+      "within_budget_on_training_week": true,
+      "sweep": [
+        {
+          "threshold": 3,
+          "train_false_per_day": 0.0
+        },
+        {
+          "threshold": 3.5,
+          "train_false_per_day": 0.0
+        },
+        {
+          "threshold": 4,
+          "train_false_per_day": 0.0
+        },
+        {
+          "threshold": 5,
+          "train_false_per_day": 0.0
+        },
+        {
+          "threshold": 6,
+          "train_false_per_day": 0.0
+        },
+        {
+          "threshold": 8,
+          "train_false_per_day": 0.0
+        },
+        {
+          "threshold": 10,
+          "train_false_per_day": 0.0
+        }
+      ],
+      "faults_caught": 11,
+      "faults_total": 11,
+      "median_latency_s": 13.0,
+      "false_alarms_per_day": 0.0,
+      "false_alarms": 0,
+      "false_alarms_by_metric": {},
+      "backup_nights_alerted": "0/7",
+      "no_maintenance_windows": {
+        "false_alarms_per_day": 5.12,
+        "backup_nights_alerted": "7/7"
+      },
+      "collateral_episodes": 70,
+      "per_fault": {
+        "1": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R2/if_up/GigabitEthernet0/0"
+        },
+        "2": {
+          "caught": true,
+          "latency_s": 43,
+          "first_alert_on": "R4/cpu_5s"
+        },
+        "3": {
+          "caught": true,
+          "latency_s": 133,
+          "first_alert_on": "R3/mem_used_pct"
+        },
+        "4": {
+          "caught": true,
+          "latency_s": 43,
+          "first_alert_on": "R5/flash_used_pct"
+        },
+        "5": {
+          "caught": true,
+          "latency_s": 43,
+          "first_alert_on": "R5/ping_loss_pct"
+        },
+        "6": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R3/ospf_full_neighbors"
+        },
+        "7": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R6/poll_ok"
+        },
+        "8": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R1/config_changed"
+        },
+        "9": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R4/if_up/GigabitEthernet0/0"
+        },
+        "10": {
+          "caught": true,
+          "latency_s": 73,
+          "first_alert_on": "R2/ping_rtt_avg_ms"
+        },
+        "11": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R3/if_up/GigabitEthernet0/0"
+        }
+      }
+    },
+    "seasonal": {
+      "threshold": 3,
+      "within_budget_on_training_week": true,
+      "sweep": [
+        {
+          "threshold": 3,
+          "train_false_per_day": 0.86
+        },
+        {
+          "threshold": 3.5,
+          "train_false_per_day": 0.86
+        },
+        {
+          "threshold": 4,
+          "train_false_per_day": 0.86
+        },
+        {
+          "threshold": 5,
+          "train_false_per_day": 0.86
+        },
+        {
+          "threshold": 6,
+          "train_false_per_day": 0.86
+        },
+        {
+          "threshold": 8,
+          "train_false_per_day": 0.86
+        },
+        {
+          "threshold": 10,
+          "train_false_per_day": 0.86
+        }
+      ],
+      "faults_caught": 11,
+      "faults_total": 11,
+      "median_latency_s": 13.0,
+      "false_alarms_per_day": 2.05,
+      "false_alarms": 14,
+      "false_alarms_by_metric": {
+        "if_in_bps": 7,
+        "if_out_bps": 7
+      },
+      "backup_nights_alerted": "7/7",
+      "no_maintenance_windows": {
+        "false_alarms_per_day": 2.05,
+        "backup_nights_alerted": "7/7"
+      },
+      "collateral_episodes": 69,
+      "per_fault": {
+        "1": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R2/if_up/GigabitEthernet0/0"
+        },
+        "2": {
+          "caught": true,
+          "latency_s": 43,
+          "first_alert_on": "R4/cpu_5s"
+        },
+        "3": {
+          "caught": true,
+          "latency_s": 103,
+          "first_alert_on": "R3/mem_used_pct"
+        },
+        "4": {
+          "caught": true,
+          "latency_s": 43,
+          "first_alert_on": "R5/flash_used_pct"
+        },
+        "5": {
+          "caught": true,
+          "latency_s": 43,
+          "first_alert_on": "R5/ping_loss_pct"
+        },
+        "6": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R3/ospf_full_neighbors"
+        },
+        "7": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R6/poll_ok"
+        },
+        "8": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R1/config_changed"
+        },
+        "9": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R4/if_up/GigabitEthernet0/0"
+        },
+        "10": {
+          "caught": true,
+          "latency_s": 73,
+          "first_alert_on": "R2/ping_rtt_avg_ms"
+        },
+        "11": {
+          "caught": true,
+          "latency_s": 13,
+          "first_alert_on": "R3/if_up/GigabitEthernet0/0"
+        }
+      }
+    },
+    "rolling_z": {
+      "threshold": 5,
+      "within_budget_on_training_week": true,
+      "sweep": [
+        {
+          "threshold": 3,
+          "train_false_per_day": 42.29
+        },
+        {
+          "threshold": 3.5,
+          "train_false_per_day": 18.14
+        },
+        {
+          "threshold": 4,
+          "train_false_per_day": 17.43
+        },
+        {
+          "threshold": 5,
+          "train_false_per_day": 0.0
+        },
+        {
+          "threshold": 6,
+          "train_false_per_day": 0.0
+        },
+        {
+          "threshold": 8,
+          "train_false_per_day": 0.0
+        },
+        {
+          "threshold": 10,
+          "train_false_per_day": 0.0
+        }
+      ],
+      "faults_caught": 2,
+      "faults_total": 11,
+      "median_latency_s": 58.0,
+      "false_alarms_per_day": 0.29,
+      "false_alarms": 2,
+      "false_alarms_by_metric": {
+        "if_in_bps": 1,
+        "if_out_bps": 1
+      },
+      "backup_nights_alerted": "0/7",
+      "no_maintenance_windows": {
+        "false_alarms_per_day": 2.34,
+        "backup_nights_alerted": "7/7"
+      },
+      "collateral_episodes": 3,
+      "per_fault": {
+        "1": {
+          "caught": false,
+          "latency_s": null,
+          "first_alert_on": null
+        },
+        "2": {
+          "caught": true,
+          "latency_s": 43,
+          "first_alert_on": "R4/cpu_1m"
+        },
+        "3": {
+          "caught": true,
+          "latency_s": 73,
+          "first_alert_on": "R3/mem_used_pct"
+        },
+        "4": {
+          "caught": false,
+          "latency_s": null,
+          "first_alert_on": null
+        },
+        "5": {
+          "caught": false,
+          "latency_s": null,
+          "first_alert_on": null
+        },
+        "6": {
+          "caught": false,
+          "latency_s": null,
+          "first_alert_on": null
+        },
+        "7": {
+          "caught": false,
+          "latency_s": null,
+          "first_alert_on": null
+        },
+        "8": {
+          "caught": false,
+          "latency_s": null,
+          "first_alert_on": null
+        },
+        "9": {
+          "caught": false,
+          "latency_s": null,
+          "first_alert_on": null
+        },
+        "10": {
+          "caught": false,
+          "latency_s": null,
+          "first_alert_on": null
+        },
+        "11": {
+          "caught": false,
+          "latency_s": null,
+          "first_alert_on": null
+        }
+      }
+    }
+  }
+}

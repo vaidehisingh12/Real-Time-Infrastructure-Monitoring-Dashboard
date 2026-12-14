@@ -11,6 +11,8 @@ duration_s: 1200
 test_step_s: 120
 effect: {type: memory_leak, device: R3, pct_per_min: 2.5}
 poll: [R3]
+detect_on:
+  - {node: R3, metric: mem_used_pct}
 observe:
   - {node: R3, metric: mem_used_pct, window: during, match: change, op: ">=", value: 40}
   - {node: R3, metric: mem_used_pct, window: after, match: all, op: "<", value: 40}

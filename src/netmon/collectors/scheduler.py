@@ -33,6 +33,9 @@ class Scenario:
     effect: dict
     poll: list = field(default_factory=list)
     observe: list = field(default_factory=list)
+    # Series where an alert counts as having caught this fault. Separate
+    # from `observe`, which also checks that neighbours were left alone.
+    detect_on: list = field(default_factory=list)
     repeat: str | None = None
     notes: str = ""
     # How often tests/test_scenarios.py polls during this scenario. The real
